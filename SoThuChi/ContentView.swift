@@ -8,7 +8,7 @@ struct ContentView: View {
     @State private var selectedTab: Int = 0
     
     var body: some View {
-        ZStack(alignment: .bottom) {
+        VStack(spacing: 0) {
             Group {
                 switch selectedTab {
                 case 0:
@@ -39,11 +39,12 @@ struct ContentView: View {
                     tabButton(title: "Cài đặt", icon: "⚙", index: 3)
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 14)
-                .background(Theme.bg)
+                .padding(.top, 10)
+                .padding(.bottom, 8)
             }
+            .background(Theme.bg.ignoresSafeArea(edges: .bottom))
         }
+        .background(Theme.bg.ignoresSafeArea())
         .onAppear {
             seedDefaultCategoriesIfNeeded()
         }
