@@ -8,6 +8,8 @@ workflows:
     scripts:
       - name: Build Unsigned IPA from Xcode Project
         script: |
+          set -euo pipefail
+
           xcodebuild -project SoThuChi.xcodeproj \
             -scheme SoThuChi \
             -configuration Release \
@@ -16,11 +18,26 @@ workflows:
             CODE_SIGN_STYLE="Manual" \
             CODE_SIGNING_REQUIRED="NO" \
             CODE_SIGNING_ALLOWED="NO" \
+            CODE_SIGN_IDENTITY="" \
             archive
-          
+
+          APP_PATH="build/SoThuChi.xcarchive/Products/Applications/SoThuChi.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: $APP_PATH not found!"
+            find build -maxdepth 4
+            exit 1
+          fi
+
+          rm -rf build/Payload build/SoThuChi.ipa
           mkdir -p build/Payload
-          cp -r build/SoThuChi.xcarchive/Products/Applications/SoThuChi.app build/Payload/
-          cd build
-          zip -qr SoThuChi.ipa Payload
+          cp -R "$APP_PATH" build/Payload/
+
+          if [ ! -f "build/Payload/SoThuChi.app/Info.plist" ]; then
+            echo "ERROR: Invalid .app bundle (missing Info.plist)"
+            exit 1
+          fi
+
+          (cd build && zip -qry SoThuChi.ipa Payload)
+          unzip -l build/SoThuChi.ipa | head -n 30
     artifacts:
       - build/SoThuChi.ipa
