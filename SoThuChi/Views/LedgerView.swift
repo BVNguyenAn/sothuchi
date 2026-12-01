@@ -34,7 +34,9 @@ struct LedgerView: View {
         let grouped = Dictionary(grouping: currentMonthTransactions) { tx in
             calendar.startOfDay(for: tx.date)
         }
-        return grouped.sorted { $0.key > $1.key }
+        return grouped
+            .sorted { $0.key > $1.key }
+            .map { (key: $0.key, items: $0.value) }
     }
     
     var body: some View {
